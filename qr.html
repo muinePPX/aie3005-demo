@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2a5a">
+  <meta name="robots" content="noindex">
+  <title>QR code · Progressive Time-Frequency Masking</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #0b2a5a;
+      --teal: #0e7a6e;
+      --teal-ink: #0a5f56;
+      --teal-soft: #e8f5f2;
+      --blue-soft: #eef4fb;
+      --ink: #1d2735;
+      --muted: #5d6877;
+      --line: #dde5ef;
+      --bg: #f5f8fc;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(11, 42, 90, 0.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    a { color: var(--navy); }
+    a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid #d98345;
+      outline-offset: 2px;
+    }
+    .wrap { width: min(760px, calc(100% - 28px)); margin: 0 auto; }
+    .hero { background: #fff; border-bottom: 4px solid var(--teal); }
+    .hero-inner {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      padding: 20px 0 18px;
+    }
+    .logo { width: 82px; height: auto; flex: 0 0 auto; }
+    .eyebrow {
+      margin: 0;
+      color: var(--teal-ink);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 6px 0 4px;
+      color: var(--navy);
+      font-size: clamp(24px, 5vw, 36px);
+      line-height: 1.08;
+    }
+    .subtitle { margin: 0; color: var(--muted); font-size: 13.5px; }
+    main { padding: 20px 0 8px; }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    h2 { margin: 0 0 6px; color: var(--navy); font-size: 22px; }
+    .lead { margin: 0 0 16px; color: #2a3646; font-size: 14px; }
+    label {
+      display: block;
+      margin: 0 0 6px;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    input[type="url"] {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #c7d6e8;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+    }
+    .hint { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 15px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 15px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary { background: var(--navy); color: #fff; }
+    .secondary { background: var(--blue-soft); color: var(--navy); border: 1px solid #cfdeef; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .qr-area {
+      display: grid;
+      place-items: center;
+      margin-top: 18px;
+      padding: 16px;
+      background: #fff;
+      border: 1px dashed #cfdeef;
+      border-radius: 14px;
+    }
+    canvas {
+      display: block;
+      width: min(100%, 360px);
+      height: auto;
+      image-rendering: pixelated;
+      background: #fff;
+    }
+    #status { min-height: 1.4em; margin: 10px 0 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .notes {
+      margin-top: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 17px 18px;
+    }
+    .notes h2 { font-size: 17px; }
+    .notes ul { margin: 0; padding-left: 19px; }
+    .notes li { margin: 6px 0; color: #354254; font-size: 13px; line-height: 1.5; }
+    .back { margin: 15px 0 0; font-size: 13px; }
+    .site-footer {
+      margin-top: 24px;
+      background: var(--navy);
+      color: #dbe7f6;
+      padding: 16px 0;
+      font-size: 12px;
+    }
+    @media (max-width: 520px) {
+      .hero-inner { align-items: flex-start; }
+      .logo { width: 64px; }
+      .panel { padding: 16px; }
+      .notes { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <img class="logo" src="assets/img/cuhk-shenzhen-logo.png" width="409" height="281" alt="The Chinese University of Hong Kong, Shenzhen">
+      <div>
+        <p class="eyebrow">AIE 3005 · Poster QR</p>
+        <h1>Make the listening QR</h1>
+        <p class="subtitle">Create a QR code for the poster's “SCAN TO LISTEN” slot.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="qr-title">
+      <h2 id="qr-title">Listening page URL</h2>
+      <p class="lead">Enter the public URL where the <a href="./">listening page</a> will be hosted, then generate the QR.</p>
+      <form id="qr-form">
+        <label for="url">Public URL</label>
+        <input id="url" name="url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://example.org/aie3005/listen/">
+        <p class="hint">Use the URL of the folder that contains <code>index.html</code> (for example ending in <code>/listen/</code>), not this <code>qr.html</code> page. It must be reachable without a login.</p>
+        <div class="actions">
+          <button class="primary" type="submit">Generate QR</button>
+          <button class="secondary" type="button" id="download-png" disabled>Download PNG</button>
+          <button class="secondary" type="button" id="download-svg" disabled>Download SVG</button>
+        </div>
+      </form>
+      <div class="qr-area">
+        <canvas id="qr" width="1280" height="1280" aria-label="QR code for the listening page"></canvas>
+      </div>
+      <p id="status" role="status"></p>
+      <p class="back"><a href="index.html">← Open the listening page</a></p>
+    </section>
+
+    <section class="notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">Before you print</h2>
+      <ul>
+        <li>The QR encodes exactly the URL in the field above. Use the final hosted address, not a local file path.</li>
+        <li>Print the QR at least <strong>4 cm × 4 cm</strong> on the A0 poster and keep the white quiet zone around it.</li>
+        <li>Test the printed QR with a phone at the actual print size before the poster is printed.</li>
+        <li>If you opened this file locally, the field starts with a <code>file://</code> path. Replace it with the public <code>https://</code> address.</li>
+        <li>The SVG is vector, so it stays sharp at large poster sizes; the PNG is rendered at 1280 px.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">AIE 3005 Signal Analysis and Representation · CUHK-Shenzhen · Team Q, W &amp; Z</div>
+  </footer>
+
+  <script src="assets/js/qrcode.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var form = document.getElementById("qr-form");
+      var input = document.getElementById("url");
+      var canvas = document.getElementById("qr");
+      var status = document.getElementById("status");
+      var pngButton = document.getElementById("download-png");
+      var svgButton = document.getElementById("download-svg");
+      var current = null;
+      var currentText = "";
+
+      function setStatus(text) {
+        status.textContent = text;
+      }
+
+      function generate() {
+        var text = input.value.trim();
+        current = null;
+        currentText = "";
+        pngButton.disabled = true;
+        svgButton.disabled = true;
+        if (!text) {
+          setStatus("Enter the public URL first.");
+          return;
+        }
+        try {
+          var qr = qrcode(0, "M");
+          qr.addData(text);
+          qr.make();
+          var count = qr.getModuleCount();
+          var quiet = 4;
+          var total = count + quiet * 2;
+          var scale = Math.max(8, Math.floor(1280 / total));
+          var size = total * scale;
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, size, size);
+          ctx.fillStyle = "#000000";
+          for (var r = 0; r < count; r += 1) {
+            for (var c = 0; c < count; c += 1) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+              }
+            }
+          }
+          current = qr;
+          currentText = text;
+          pngButton.disabled = false;
+          svgButton.disabled = false;
+          setStatus("QR ready for " + text + " (" + count + " × " + count + " modules).");
+        } catch (error) {
+          setStatus("Could not generate the QR: " + error.message);
+        }
+      }
+
+      function download(blob, name) {
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 1500);
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        generate();
+      });
+
+      input.addEventListener("change", function () {
+        // Keep the old QR visible until the user presses Generate.
+        if (currentText && input.value.trim() !== currentText) {
+          setStatus("URL edited — press Generate QR to refresh the code.");
+        }
+      });
+
+      pngButton.addEventListener("click", function () {
+        if (!current) return;
+        canvas.toBlob(function (blob) {
+          if (blob) download(blob, "poster-qr.png");
+        }, "image/png");
+      });
+
+      svgButton.addEventListener("click", function () {
+        if (!current) return;
+        var svg = current.createSvgTag({
+          cellSize: 12,
+          margin: 48,
+          scalable: true,
+          alt: "QR code for the listening page",
+          title: "Scan to listen"
+        });
+        download(new Blob([svg], { type: "image/svg+xml" }), "poster-qr.svg");
+      });
+
+      var defaultUrl = new URL("./", window.location.href);
+      if (window.location.protocol === "file:") {
+        input.value = "";
+        input.placeholder = "https://example.org/aie3005/listen/";
+        setStatus("You opened this file locally. Enter the public URL of the hosted listening page.");
+      } else {
+        input.value = defaultUrl.href;
+        generate();
+      }
+    }());
+  </script>
+</body>
+</html>
